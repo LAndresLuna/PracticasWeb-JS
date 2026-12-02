@@ -111,6 +111,82 @@
         const btnAdd = document.querySelector(".btn-add");
         const list = document.querySelector(".taskList");
 
+        input.addEventListener('keydown', (evt) => {
+            if(evt.key === 'Enter') addTask();
+            addBtn.addEventListener('click', addTask);
+        });
+
+        function addTask(){
+            if(input.value.trim === '') return;
+
+            const newTask = {
+                id: Date.now(),
+                text: input.value,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            input.value = '';
+
+            render();
+        }
+
+        function render(){
+            list.innerHTML = '';
+
+            tasks.forEach(task => {
+                const listItem = document.createElement('listItem');
+
+                listItem.className = `task-item ${task.completed ? 'completed' : ''}`;
+                // te deja guardar datos HTML con atributo data-id
+                listItem.dataset.id = task.id;
+
+                const span = document.createElement('span');
+                span.textContent = task.text;
+
+                const actions = document.createElement('div');
+                actions.className = 'actions';
+
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'btn-edit';
+                btnEdit.textContent = '✏️';
+
+                const btnDelete = document.createElement('button');
+                btnDelete.className = 'btn-delete';
+                btnDelete.textContent = 'X';
+
+                actions.appendChild(btnEdit);
+                actions.appendChild(btnDelete);
+
+                listItem.appendChild(span);
+                listItem.appendChild(actions);
+
+                list.appendChild(listItem);
+
+            })
+        }
+
+        list.addEventListener('click', (evt) => {
+            const id = parseInt(evt.target.closest('listItem').dataset.id);
+
+            if(evt.target.classList.contains("btn-delete")){
+                tasks = tasks.filter(elemento => elemento.id !== id);
+                render();
+            } else if (evt.target.classList.contains("btn-edit")){
+                const task = task.find(elemento => elemento.id === id);
+
+                const newTask = prompt("Editar tarea: ", task.text);
+                if(newTask){
+                    task.text = newTask;
+                    render();
+                }
+            } else if (evt.target.tagName !== 'BUTTON'){
+                const task = tasks.find(elemento => elemento.id === id);
+                task.completed = !task.completed;
+                render();
+            }
+        })
+
     </script>
 
 </body>
